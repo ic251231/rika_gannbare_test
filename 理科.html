@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中2理科 受験対策フラッシュクイズ</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #2d3748;
+    --sub: #64748b;
+    --primary: #4f86f7;
+    --primary-dark: #3b6fd8;
+    --correct: #22c55e;
+    --correct-bg: #dcfce7;
+    --wrong: #ef4444;
+    --wrong-bg: #fee2e2;
+    --border: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: linear-gradient(135deg, #e0ecff 0%, #f8fafc 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 14px 40px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(30, 58, 138, 0.08);
+    padding: 28px 24px;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  /* スタート画面 */
+  .title-badge {
+    display: inline-block;
+    background: #eff6ff;
+    color: var(--primary);
+    font-size: 0.82rem;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 1.55rem;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    color: #1e293b;
+  }
+
+  .desc {
+    font-size: 0.94rem;
+    color: var(--sub);
+    line-height: 1.65;
+    margin-bottom: 22px;
+  }
+
+  .unit-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .unit-tag {
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  .tag-chem { background: #fef3c7; color: #b45309; }
+  .tag-bio  { background: #dcfce7; color: #15803d; }
+  .tag-phys { background: #e0e7ff; color: #4338ca; }
+  .tag-earth{ background: #e0f2fe; color: #0369a1; }
+
+  .mode-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 16px 14px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    font-family: inherit;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(79, 134, 247, 0.28);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+  }
+
+  .btn-sub {
+    background: #eef2ff;
+    color: var(--primary-dark);
+  }
+
+  .btn-sub:hover {
+    background: #e0e7ff;
+  }
+
+  .btn-small {
+    font-size: 0.85rem;
+    font-weight: normal;
+    display: block;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+
+  /* クイズ画面 */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .progress-text {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--sub);
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .flashcard {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 18px;
+    margin-bottom: 18px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  .question-text {
+    font-size: 1.12rem;
+    font-weight: bold;
+    line-height: 1.65;
+    color: #1e293b;
+  }
+
+  .feedback-overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+  }
+
+  .feedback-overlay.show-correct {
+    opacity: 1;
+    background: rgba(220, 252, 231, 0.92);
+    color: #15803d;
+  }
+
+  .feedback-overlay.show-wrong {
+    opacity: 1;
+    background: rgba(254, 226, 226, 0.92);
+    color: #b91c1c;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.12s ease;
+    font-family: inherit;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: #f0f7ff;
+  }
+
+  .choice-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+    color: #15803d;
+  }
+
+  .choice-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: #b91c1c;
+  }
+
+  .choice-btn:disabled {
+    cursor: default;
+  }
+
+  /* 結果画面 */
+  .score-box {
+    text-align: center;
+    padding: 18px 12px 22px;
+    border-bottom: 2px dashed var(--border);
+    margin-bottom: 22px;
+  }
+
+  .score-num {
+    font-size: 2.6rem;
+    font-weight: bold;
+    color: var(--primary);
+    margin: 6px 0;
+  }
+
+  .score-msg {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #334155;
+  }
+
+  .review-title {
+    font-size: 1.08rem;
+    font-weight: bold;
+    margin-bottom: 14px;
+    color: #1e293b;
+  }
+
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .review-item {
+    border: 1.5px solid var(--border);
+    border-left: 5px solid var(--wrong);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #fff;
+  }
+
+  .review-item.is-correct {
+    border-left-color: var(--correct);
+  }
+
+  .review-q {
+    font-weight: bold;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    margin: 6px 0 10px;
+  }
+
+  .review-ans {
+    font-size: 0.88rem;
+    margin-bottom: 8px;
+    line-height: 1.6;
+  }
+
+  .ans-wrong {
+    color: #dc2626;
+    font-weight: bold;
+  }
+
+  .ans-correct {
+    color: #16a34a;
+    font-weight: bold;
+  }
+
+  .review-exp {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: #334155;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .perfect-box {
+    text-align: center;
+    background: #f0fdf4;
+    border: 2px solid #bbf7d0;
+    color: #166534;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- スタート画面 -->
+  <div id="start-screen" class="card">
+    <span class="title-badge">東京書籍「新編 新しい科学 2」対応</span>
+    <h1>中2理科 受験対策クイズ</h1>
+    <p class="desc">
+      一問一答のフラッシュカード形式でサクサク復習しよう！<br>
+      答えを選ぶと0.6秒で次の問題に進みます。最後に間違えた問題のやさしい解説が見られるよ。
+    </p>
+    <div class="unit-tags">
+      <span class="unit-tag tag-chem">化学変化と原子・分子</span>
+      <span class="unit-tag tag-bio">生物の体のつくり</span>
+      <span class="unit-tag tag-phys">電流とその利用</span>
+      <span class="unit-tag tag-earth">気象とその変化</span>
+    </div>
+    <div class="mode-buttons">
+      <button class="btn btn-primary" onclick="startQuiz(5)">
+        5問クイズ
+        <span class="btn-small">サクッとバランス復習</span>
+      </button>
+      <button class="btn btn-primary" onclick="startQuiz(10)">
+        10問クイズ
+        <span class="btn-small">しっかりバランス復習</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- クイズ画面 -->
+  <div id="quiz-screen" class="card hidden">
+    <div class="quiz-header">
+      <span id="unit-badge" class="unit-tag"></span>
+      <span id="progress-text" class="progress-text">1 / 5</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div id="progress-bar-fill" class="progress-bar-fill"></div>
+    </div>
+
+    <div class="flashcard">
+      <div id="question-text" class="question-text"></div>
+      <div id="feedback-overlay" class="feedback-overlay"></div>
+    </div>
+
+    <div id="choices" class="choices"></div>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="result-screen" class="card hidden">
+    <div class="score-box">
+      <div style="font-size:0.9rem; color:var(--sub); font-weight:bold;">結果発表</div>
+      <div id="score-num" class="score-num">0 / 5</div>
+      <div id="score-msg" class="score-msg"></div>
+    </div>
+
+    <div id="review-section"></div>
+
+    <div class="result-actions">
+      <button id="retry-wrong-btn" class="btn btn-primary hidden" onclick="retryWrong()">
+        間違えた問題だけもう一回！
+      </button>
+      <button id="show-all-btn" class="btn btn-sub hidden" onclick="showAllReview()">
+        全問の解答と解説を見る
+      </button>
+      <button class="btn btn-sub" onclick="goHome()">
+        スタート画面に戻る
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// 東京書籍「新編 新しい科学 2」全4単元 × 各10問（計40問）
+const QUESTION_BANK = [
+  // ===== 1. 化学変化と原子・分子 =====
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "炭酸水素ナトリウムを加熱したときに発生する、石灰水を白くにごらせる気体は？",
+    choices: ["二酸化炭素", "酸素", "水素", "アンモニア"],
+    answer: "二酸化炭素",
+    exp: "炭酸水素ナトリウム（重そう）を加熱すると、「炭酸ナトリウム」「水」「二酸化炭素」の3つに分解されるよ。石灰水を白くにごらせるのが二酸化炭素の合図！"
+  },
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "水の電気分解で、陰極（マイナス極）に発生する気体はどれ？",
+    choices: ["水素", "酸素", "塩素", "二酸化炭素"],
+    answer: "水素",
+    exp: "陰極（−）に「水素」、陽極（＋）に「酸素」が集まるよ。体積の比は 水素：酸素 ＝ 2：1 になるのも入試の超重要ポイント！"
+  },
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "H₂O や CO₂ のように、原子の記号と数字で物質のつくりを表したものを何という？",
+    choices: ["化学式", "化学反応式", "元素記号", "モデル図"],
+    answer: "化学式",
+    exp: "物質そのものを表すのが「化学式」だよ。矢印（→）を使って化学変化の前後を表したものが「化学反応式」なので区別して覚えよう！"
+  },
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "鉄と硫黄の混合物を加熱してできた硫化鉄に、うすい塩酸を加えると発生する、卵が腐ったようなにおいの気体は？",
+    choices: ["硫化水素", "水素", "二酸化硫黄", "塩化水素"],
+    answer: "硫化水素",
+    exp: "硫化鉄＋塩酸で「硫化水素」が発生するよ。有毒なので実験では直接かがずに手で仰いでにおいをたしかめるよ。ちなみに鉄＋塩酸だけなら「水素」が発生するよ。"
+  },
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "物質が酸素と結びつく化学変化を何という？",
+    choices: ["酸化", "還元", "分解", "中和"],
+    answer: "酸化",
+    exp: "物質が酸素と結びつくことを「酸化」というよ。特に、光や熱を出しながら激しく酸化することを「燃焼」というんだ。"
+  },
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "酸化銅と炭素の粉末を混ぜて加熱したとき、酸化銅が酸素をうばわれて銅に戻る変化を何という？",
+    choices: ["還元", "酸化", "熱分解", "化合"],
+    answer: "還元",
+    exp: "酸素を取り除く変化を「還元」というよ。この実験では、酸化銅が「還元」されるのと同時に、炭素は酸素と結びついて「酸化」されているんだ。"
+  },
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "化学変化の前後で、関係する物質全体の質量は変わらないことを何の法則という？",
+    choices: ["質量保存の法則", "オームの法則", "定比例の法則", "慣性の法則"],
+    answer: "質量保存の法則",
+    exp: "化学変化では原子の組み合わせが変わるだけで、原子の種類や数は変わらないよ。だから全体の重さ（質量）もずっと同じなんだ！"
+  },
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "銅の粉末を加熱して完全に酸化銅にするとき、銅と結びつく酸素の質量の比はいくら？",
+    choices: ["4：1", "3：2", "2：1", "1：1"],
+    answer: "4：1",
+    exp: "銅4gに酸素1gが結びついて、酸化銅が5gできるよ（4：1：5）。ついでに、マグネシウムと酸素の比は「3：2」（酸化マグネシウムは5）とセットで覚えておくとバッチリ！"
+  },
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "使い捨てカイロのように、化学変化にともなってまわりに熱を出す反応を何という？",
+    choices: ["発熱反応", "吸熱反応", "酸化還元反応", "電気分解"],
+    answer: "発熱反応",
+    exp: "まわりの温度を上げるのが「発熱反応」（カイロは鉄の酸化を利用）。反対に、まわりの熱をうばって冷たくなるのが「吸熱反応」だよ。"
+  },
+  {
+    unit: "化学",
+    tagClass: "tag-chem",
+    unitLabel: "化学変化と原子・分子",
+    q: "酸素（O₂）や鉄（Fe）のように、1種類の原子だけでできている物質を何という？",
+    choices: ["単体", "化合物", "混合物", "分子"],
+    answer: "単体",
+    exp: "1種類の原子だけなら「単体」、水（H₂O）のように2種類以上の原子が結びついてできているものは「化合物」というよ。"
+  },
+
+  // ===== 2. 生物の体のつくりとはたらき =====
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "植物の細胞にだけあり、細胞の外側をおおって体を支える丈夫なしきりを何という？",
+    choices: ["細胞壁", "細胞膜", "葉緑体", "核"],
+    answer: "細胞壁",
+    exp: "植物の細胞には、動物の細胞にはない「細胞壁」「葉緑体」「大きく発達した液胞」の3つがあるよ。植物が骨なしでまっすぐ立てるのは細胞壁のおかげなんだ。"
+  },
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "植物の根から吸収した水や無機養分が通る管を何という？",
+    choices: ["道管", "師管", "気孔", "根毛"],
+    answer: "道管",
+    exp: "道管は「水の通り道（茎の内側）」、師管は「葉で作られた養分の通り道（茎の外側）」だよ。この2つが集まった束を「維管束」というよ！"
+  },
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "だ液にふくまれ、デンプンを麦芽糖などの糖に分解する消化酵素は？",
+    choices: ["アミラーゼ", "ペプシン", "リパーゼ", "トリプシン"],
+    answer: "アミラーゼ",
+    exp: "ごはんをよくかむと甘くなるのは、だ液の「アミラーゼ」がデンプンを糖に変えているからだよ。胃液のペプシンはタンパク質を分解するよ。"
+  },
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "脂肪の消化を助ける「胆汁」を作っている器官はどこ？",
+    choices: ["肝臓", "すい臓", "胆のう", "胃"],
+    answer: "肝臓",
+    exp: "ひっかけ注意！胆汁を「作る」のは肝臓で、一時的に「ためておく」のが胆のうだよ。また、胆汁には消化酵素はふくまれていないよ。"
+  },
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "小腸の内側の壁にたくさんある、栄養分を効率よく吸収するための小さな突起を何という？",
+    choices: ["柔毛", "肺胞", "気管支", "根毛"],
+    answer: "柔毛",
+    exp: "柔毛があることで小腸の表面積がとっても広くなり、栄養をぐんぐん吸収できるよ。ブドウ糖やアミノ酸は毛細血管へ、脂肪はリンパ管へ吸収されるんだ。"
+  },
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "心臓から血液が送り出されるときに通る血管を何という？",
+    choices: ["動脈", "静脈", "毛細血管", "リンパ管"],
+    answer: "動脈",
+    exp: "心臓から「出ていく」のが動脈（壁が厚くて丈夫）、心臓に「戻ってくる」のが静脈（逆流を防ぐ弁がある）だよ。"
+  },
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "血液の成分のうち、全身の細胞に酸素を運ぶはたらきをしているのはどれ？",
+    choices: ["赤血球", "白血球", "血小板", "血しょう"],
+    answer: "赤血球",
+    exp: "赤血球の中にある「ヘモグロビン」という赤い物質が酸素と結びついて運んでくれるよ。ちなみに白血球はばい菌と戦い、血小板は血を止めるはたらきをするよ。"
+  },
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "血液中の不要な物質（尿素など）をこし出して、尿を作る器官はどこ？",
+    choices: ["じん臓", "肝臓", "ぼうこう", "小腸"],
+    answer: "じん臓",
+    exp: "体の中で出た有毒なアンモニアは、まず「肝臓」で害の少ない尿素に変えられ、そのあと「じん臓」で血液からこし出されて尿になるよ！"
+  },
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "熱いものにふれたとき、大脳を通らずに無意識に手を引っ込めるような反応を何という？",
+    choices: ["反射", "刺激", "伝達", "呼吸"],
+    answer: "反射",
+    exp: "大脳で考えてから動くと間に合わないから、せきずいから直接「手を引け！」と命令を出して体を守る仕組みだよ。"
+  },
+  {
+    unit: "生物",
+    tagClass: "tag-bio",
+    unitLabel: "生物の体のつくり",
+    q: "目や皮膚などの感覚器官が受け取った刺激を、脳やせきずいに伝える神経を何という？",
+    choices: ["感覚神経", "運動神経", "中枢神経", "せきずい"],
+    answer: "感覚神経",
+    exp: "刺激を脳やせきずいへ伝えるのが「感覚神経」、脳やせきずいからの命令を筋肉へ伝えるのが「運動神経」だよ。向きが反対なので気をつけよう！"
+  },
+
+  // ===== 3. 電流とその利用 =====
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "異なる2種類の物質をこすり合わせたときに発生する電気を何という？",
+    choices: ["静電気", "誘導電流", "交流", "放電"],
+    answer: "静電気",
+    exp: "マイナスの電気をもつ「電子」が一方からもう一方へ移動することで発生するよ。冬にセーターをぬぐとパチパチするのも静電気だね！"
+  },
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "回路のどの点を測っても、流れる電流の大きさがすべて等しいつなぎ方は？",
+    choices: ["直列回路", "並列回路", "短絡回路", "交流回路"],
+    answer: "直列回路",
+    exp: "直列回路は道が1本しかないので、どこを測っても電流は同じ大きさになるよ。反対に、並列回路は「電圧」がどこでも等しくなるよ！"
+  },
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "電圧 V、電流 I、抵抗 R の関係を表す「オームの法則」の式として正しいのは？",
+    choices: ["V = R × I", "V = R ÷ I", "I = V × R", "R = V × I"],
+    answer: "V = R × I",
+    exp: "「電圧(V) ＝ 抵抗(Ω) × 電流(A)」だよ！図の上段にV、下段にRとIを書くと、求めたいものを隠すだけで式がすぐわかるよ。"
+  },
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "6Vの電圧をかけたとき、0.5Aの電流が流れる電熱線の抵抗は何Ω？",
+    choices: ["12Ω", "3Ω", "6.5Ω", "0.08Ω"],
+    answer: "12Ω",
+    exp: "オームの法則より、抵抗 ＝ 電圧 ÷ 電流 だよ。6 ÷ 0.5 ＝ 12Ω になるね！0.5で割るのは「2倍する」のと同じと覚えると計算が速いよ。"
+  },
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "電圧(V)と電流(A)の積で求められ、単位に W（ワット）を使うものを何という？",
+    choices: ["電力", "電力量", "抵抗", "熱量"],
+    answer: "電力",
+    exp: "電力(W) ＝ 電圧(V) × 電流(A) だよ。ドライヤーや電子レンジに書いてある「1200W」などは、この電力（パワー）を表しているんだ。"
+  },
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "電流を流したときに発生する熱量（発熱量）の単位はどれ？",
+    choices: ["J（ジュール）", "W（ワット）", "Ω（オーム）", "V（ボルト）"],
+    answer: "J（ジュール）",
+    exp: "熱量(J) ＝ 電力(W) × 時間(秒) で求められるよ。問題で時間が「分」で出てきたら、必ず「秒（×60）」に直して計算しよう！"
+  },
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "電流が流れる導線のまわりにできる磁界の向きを調べるときに使う法則は？",
+    choices: ["右ねじの法則", "フレミングの左手の法則", "オームの法則", "質量保存の法則"],
+    answer: "右ねじの法則",
+    exp: "右手の親指を「電流の向き」に合わせると、ほかの4本の指が曲がる向きが「磁界の向き（N極が指す向き）」になるよ！"
+  },
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "磁界の中で導線に電流を流したとき、導線が受ける力の向きを調べる法則は？",
+    choices: ["フレミングの左手の法則", "右ねじの法則", "電磁誘導の法則", "慣性の法則"],
+    answer: "フレミングの左手の法則",
+    exp: "左手を直角に広げて、中指から順番に「電（電流）・磁（磁界）・力（力）」と覚えよう！モーターはこの力を利用して回っているよ。"
+  },
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "コイルの中の磁界を変化させると、コイルに電流が流れようとする現象を何という？",
+    choices: ["電磁誘導", "静電誘導", "放電", "磁化"],
+    answer: "電磁誘導",
+    exp: "コイルに磁石を近づけたり遠ざけたりすると電流が流れる現象を「電磁誘導」、そのとき流れる電流を「誘導電流」というよ。発電機の仕組みだね！"
+  },
+  {
+    unit: "物理",
+    tagClass: "tag-phys",
+    unitLabel: "電流とその利用",
+    q: "家のコンセントのように、電流の向きと大きさが周期的に変化する電流を何という？",
+    choices: ["交流", "直流", "誘導電流", "静電気"],
+    answer: "交流",
+    exp: "向きがコロコロ変わるのが「交流」、乾電池のようにずっと同じ向きに流れるのが「直流」だよ。発光ダイオード（LED）をつないで振ると違いが見えるよ！"
+  },
+
+  // ===== 4. 気象とその変化 =====
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "空気1m³の中にふくむことができる最大の水蒸気量を何という？",
+    choices: ["飽和水蒸気量", "湿度", "露点", "気圧"],
+    answer: "飽和水蒸気量",
+    exp: "空気というコップに入る水蒸気の「満タンの量」のことだよ。気温が高いほどコップが大きくなり、たくさんの水蒸気をふくめるようになるんだ。"
+  },
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "空気を冷やしていったとき、ふくまれていた水蒸気が水滴になり始める温度を何という？",
+    choices: ["露点", "沸点", "融点", "飽和水蒸気量"],
+    answer: "露点",
+    exp: "冷たいジュースの入ったコップに水滴がつくのは、まわりの空気が「露点」より冷やされたからだよ。露点のとき、湿度はちょうど100%になるよ。"
+  },
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "中心に向かって風が吹きこみ、上昇気流が起こって雲ができやすいのはどれ？",
+    choices: ["低気圧", "高気圧", "気団", "偏西風"],
+    answer: "低気圧",
+    exp: "低気圧は「上昇気流 → 雲ができる → 天気が悪い」とつなげて覚えよう！反対に高気圧は下降気流が起きるから、晴れやすいよ。"
+  },
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "寒気が暖気の下にもぐりこみ、狭い範囲に強い雨を短時間降らせる前線は？",
+    choices: ["寒冷前線", "温暖前線", "停滞前線", "閉塞前線"],
+    answer: "寒冷前線",
+    exp: "寒冷前線では縦に発達した「積乱雲（入道雲）」ができやすいよ。通過したあとは気温が急に下がり、北よりの風に変わるのも特徴だね！"
+  },
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "温暖前線が通過したあと、気温と天気はどのように変化しやすい？",
+    choices: ["気温が上がり、天気が回復する", "気温が下がり、強い雨が降る", "気温が下がり、雪が降る", "気温は変わらず、弱い雨が続く"],
+    answer: "気温が上がり、天気が回復する",
+    exp: "温暖前線の手前では広い範囲におだやかな雨が降るけど、通過すると暖かい空気に入れかわるので、気温が上がって晴れてくるよ！"
+  },
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "空気のかたまりが上昇すると雲ができるのは、上空ほど気圧が低く、空気がどうなるから？",
+    choices: ["膨張して温度が下がる", "圧縮されて温度が上がる", "膨張して温度が上がる", "圧縮されて温度が下がる"],
+    answer: "膨張して温度が下がる",
+    exp: "上空は気圧が低いので、空気がふくらんで（膨張して）温度が下がるよ。そして露点に達すると水蒸気が水滴や氷の粒になって雲ができるんだ！"
+  },
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "夏の日本に高温多湿の空気をもたらし、蒸し暑い晴天をつくる気団は？",
+    choices: ["小笠原気団", "シベリア気団", "オホーツク海気団", "揚子江気団"],
+    answer: "小笠原気団",
+    exp: "日本の南東の暖かい海の上にあるのが「小笠原気団」だよ。ちなみに冬の冷たく乾いた季節風をもたらすのは北西の「シベリア気団」だね！"
+  },
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "日本付近の天気は、上空を吹く偏西風の影響で、主にどちらからどちらへ移り変わる？",
+    choices: ["西から東", "東から西", "北から南", "南から北"],
+    answer: "西から東",
+    exp: "日本の上空には西から東へ向かう強い風（偏西風）が吹いているから、天気も西から東へ変わっていくよ。九州で降った雨が次の日に関東に来ることが多いのはこのため！"
+  },
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "冬の日本で見られる、西側に高気圧、東側に低気圧がある気圧配置を何という？",
+    choices: ["西高東低", "南高北低", "東高西低", "北高南低"],
+    answer: "西高東低",
+    exp: "冬型の気圧配置「西高東低」だよ。冷たい北西の季節風が日本海で水分をふくむため、日本海側で雪や雨が多くなり、太平洋側は晴れて乾燥するよ！"
+  },
+  {
+    unit: "地学",
+    tagClass: "tag-earth",
+    unitLabel: "気象とその変化",
+    q: "梅雨の時期などに、暖気と寒気の勢力が同じくらいでほとんど動かない前線を何という？",
+    choices: ["停滞前線", "閉塞前線", "寒冷前線", "温暖前線"],
+    answer: "停滞前線",
+    exp: "暖かい空気と冷たい空気が押し合って動かないから「停滞前線」というよ。同じ場所に長くとどまるので、何日も雨が降り続くんだね。"
+  }
+];
+
+let currentQuestions = [];
+let currentIndex = 0;
+let userRecords = [];
+let nextTimer = null;
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// 4分野からバランスよく問題を選ぶ
+function pickBalancedQuestions(count) {
+  const units = ["化学", "生物", "物理", "地学"];
+  const perUnit = Math.floor(count / units.length); // 5問なら各1問、10問なら各2問
+  const extra = count % units.length;               // 5問なら+1問、10問なら+2問
+
+  let selected = [];
+  let leftovers = [];
+
+  units.forEach(u => {
+    const pool = shuffle(QUESTION_BANK.filter(item => item.unit === u));
+    selected.push(...pool.slice(0, perUnit));
+    leftovers.push(...pool.slice(perUnit));
+  });
+
+  if (extra > 0) {
+    selected.push(...shuffle(leftovers).slice(0, extra));
+  }
+
+  return shuffle(selected);
+}
+
+function startQuiz(count) {
+  currentQuestions = pickBalancedQuestions(count);
+  beginSession();
+}
+
+function retryWrong() {
+  const wrongOnes = userRecords.filter(r => !r.isCorrect).map(r => r.question);
+  currentQuestions = shuffle(wrongOnes);
+  beginSession();
+}
+
+function beginSession() {
+  if (nextTimer) clearTimeout(nextTimer);
+  currentIndex = 0;
+  userRecords = [];
+
+  document.getElementById("start-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("quiz-screen").classList.remove("hidden");
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const qObj = currentQuestions[currentIndex];
+  const total = currentQuestions.length;
+
+  const badge = document.getElementById("unit-badge");
+  badge.textContent = qObj.unitLabel;
+  badge.className = "unit-tag " + qObj.tagClass;
+
+  document.getElementById("progress-text").textContent = `${currentIndex + 1} / ${total}`;
+  document.getElementById("progress-bar-fill").style.width = `${(currentIndex / total) * 100}%`;
+  document.getElementById("question-text").textContent = qObj.q;
+
+  const overlay = document.getElementById("feedback-overlay");
+  overlay.className = "feedback-overlay";
+  overlay.textContent = "";
+
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+
+  const shuffledChoices = shuffle(qObj.choices);
+  shuffledChoices.forEach(choiceText => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = choiceText;
+    btn.onclick = () => handleAnswer(btn, choiceText, qObj);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function handleAnswer(selectedBtn, selectedText, qObj) {
+  const buttons = document.querySelectorAll(".choice-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  const isCorrect = selectedText === qObj.answer;
+  const overlay = document.getElementById("feedback-overlay");
+
+  if (isCorrect) {
+    selectedBtn.classList.add("correct");
+    overlay.textContent = "〇 正解！";
+    overlay.classList.add("show-correct");
+  } else {
+    selectedBtn.classList.add("wrong");
+    buttons.forEach(b => {
+      if (b.textContent === qObj.answer) b.classList.add("correct");
+    });
+    overlay.textContent = "× おしい！";
+    overlay.classList.add("show-wrong");
+  }
+
+  userRecords.push({
+    question: qObj,
+    selected: selectedText,
+    isCorrect: isCorrect
+  });
+
+  // 進捗バーを少し進める
+  document.getElementById("progress-bar-fill").style.width =
+    `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
+
+  // 0.6秒後に自動で次の問題へ移動
+  nextTimer = setTimeout(() => {
+    currentIndex++;
+    if (currentIndex < currentQuestions.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 600);
+}
+
+function showResult() {
+  document.getElementById("quiz-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.remove("hidden");
+
+  const total = userRecords.length;
+  const correctCount = userRecords.filter(r => r.isCorrect).length;
+  const rate = correctCount / total;
+
+  document.getElementById("score-num").textContent = `${correctCount} / ${total}`;
+
+  let msg = "";
+  if (rate === 1) {
+    msg = "パーフェクト！中2の理科バッチリだね！";
+  } else if (rate >= 0.8) {
+    msg = "すごい！あと少しで満点だよ！";
+  } else if (rate >= 0.6) {
+    msg = "いい調子！間違えたところを復習しよう！";
+  } else {
+    msg = "おつかれさま！下の解説を読んで少しずつ覚えよう！";
+  }
+  document.getElementById("score-msg").textContent = msg;
+
+  const wrongRecords = userRecords.filter(r => !r.isCorrect);
+  const reviewSection = document.getElementById("review-section");
+  const retryBtn = document.getElementById("retry-wrong-btn");
+  const showAllBtn = document.getElementById("show-all-btn");
+
+  if (wrongRecords.length === 0) {
+    reviewSection.innerHTML = `
+      <div class="perfect-box">
+        間違えた問題はありません！<br>
+        この調子で高校受験もがんばろう！
+      </div>
+    `;
+    retryBtn.classList.add("hidden");
+    showAllBtn.classList.remove("hidden");
+  } else {
+    renderReviewCards(wrongRecords, `間違えた問題の復習（${wrongRecords.length}問）`);
+    retryBtn.classList.remove("hidden");
+    showAllBtn.classList.remove("hidden");
+  }
+}
+
+function showAllReview() {
+  renderReviewCards(userRecords, `全問の解答と解説（${userRecords.length}問）`);
+  document.getElementById("show-all-btn").classList.add("hidden");
+}
+
+function renderReviewCards(records, heading) {
+  const reviewSection = document.getElementById("review-section");
+  let html = `<div class="review-title">${heading}</div><div class="review-list">`;
+
+  records.forEach(r => {
+    const q = r.question;
+    html += `
+      <div class="review-item ${r.isCorrect ? "is-correct" : ""}">
+        <span class="unit-tag ${q.tagClass}">${q.unitLabel}</span>
+        <div class="review-q">${q.q}</div>
+        <div class="review-ans">
+          ${r.isCorrect
+            ? `<span class="ans-correct">〇 あなたの答え：${r.selected}</span>`
+            : `<span class="ans-wrong">× あなたの答え：${r.selected}</span><br>
+               <span class="ans-correct">〇 正解：${q.answer}</span>`
+          }
+        </div>
+        <div class="review-exp">💡 ${q.exp}</div>
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+  reviewSection.innerHTML = html;
+}
+
+function goHome() {
+  if (nextTimer) clearTimeout(nextTimer);
+  document.getElementById("quiz-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("start-screen").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
